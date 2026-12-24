@@ -49,7 +49,7 @@ export default function GameScreen() {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
       <View style={{ height: insets.top, backgroundColor: COLORS.background }} />
 
-      <HeaderBar title={mode === 'VS_BOT' ? `Anka-Chaal (${LEVEL_REGISTRY[level]?.name})` : 'Anka-Chaal (Local)'} />
+      <HeaderBar title={mode === 'VS_BOT' ? `Nummo (${LEVEL_REGISTRY[level]?.name})` : 'Nummo (Local)'} />
 
       <View style={[styles.container, isShortScreen && { paddingHorizontal: 4 }]}>
         <PlayerStatusPanel
