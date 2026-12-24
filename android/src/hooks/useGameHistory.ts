@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GameHistoryItem, Player } from '../types/game';
 
-const HISTORY_STORAGE_KEY = '@vectorgrid_match_history';
+const HISTORY_STORAGE_KEY = '@nummo_match_history';
 
 export interface GameStats {
   totalGames: number;

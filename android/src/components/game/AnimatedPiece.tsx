@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, runOnJS } from 'react-native-reanimated';
+import { scheduleOnUI } from 'react-native-worklets';
 import { Piece, PieceType, Player } from '../../types/game';
 import { COLORS } from '../../constants/colors';
 import { FIXED_BOARD } from '../../constants/board';
@@ -75,8 +76,11 @@ function AnimatedPiece({
   }, []);
 
   const initial = toBoardCoords(piece.position.row, piece.position.col, cellWidth, centeringOffset);
-  const translateX = useSharedValue(initial.x);
-  const translateY = useSharedValue(initial.y);
+  const progress = useSharedValue(1);
+  const startX = useSharedValue(initial.x);
+  const startY = useSharedValue(initial.y);
+  const targetX = useSharedValue(initial.x);
+  const targetY = useSharedValue(initial.y);
 
   const [displayPos, setDisplayPos] = React.useState({
     row: piece.position.row,
@@ -93,6 +97,7 @@ function AnimatedPiece({
     const thisPieceIsMover = animatingPieceId === piece.id;
 
     if (moved && thisPieceIsMover) {
+      const from = toBoardCoords(prevRow.current, prevCol.current, cellWidth, centeringOffset);
       const duration = getMoveDuration(prevRow.current, prevCol.current, row, col);
       prevRow.current = row;
       prevCol.current = col;
@@ -100,14 +105,27 @@ function AnimatedPiece({
 
       const gen = ++moveGen.current;
       isMoveInFlight.current = true;
-      const timing = { duration, easing: MOVE_EASING };
+      const pieceId = piece.id;
 
-      translateX.value = withTiming(x, timing);
-      translateY.value = withTiming(y, timing, (finished) => {
+      // Drive both axes from one 0 -> 1 progress animation so horizontal moves
+      // (where y doesn't change) never short-circuit the completion callback.
+      scheduleOnUI(() => {
         'worklet';
-        if (finished) {
-          runOnJS(notifyComplete)(piece.id, gen);
-        }
+        startX.value = from.x;
+        startY.value = from.y;
+        targetX.value = x;
+        targetY.value = y;
+        progress.value = 0;
+        progress.value = withTiming(
+          1,
+          { duration, easing: MOVE_EASING },
+          (finished) => {
+            'worklet';
+            if (finished) {
+              runOnJS(notifyComplete)(pieceId, gen);
+            }
+          }
+        );
       });
       return;
     }
@@ -120,8 +138,14 @@ function AnimatedPiece({
       return;
     }
 
-    translateX.value = x;
-    translateY.value = y;
+    scheduleOnUI(() => {
+      'worklet';
+      startX.value = x;
+      startY.value = y;
+      targetX.value = x;
+      targetY.value = y;
+      progress.value = 1;
+    });
     setDisplayPos({ row, col });
   }, [
     piece.position.row,
@@ -131,18 +155,24 @@ function AnimatedPiece({
     animatingPieceId,
     piece.id,
     notifyComplete,
-    translateX,
-    translateY,
+    progress,
+    startX,
+    startY,
+    targetX,
+    targetY,
   ]);
 
   const isAnimating = piece.id === animatingPieceId;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-    ],
-  }));
+  const animatedStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    return {
+      transform: [
+        { translateX: startX.value + (targetX.value - startX.value) * p },
+        { translateY: startY.value + (targetY.value - startY.value) * p },
+      ],
+    };
+  });
 
   return (
     <Animated.View
