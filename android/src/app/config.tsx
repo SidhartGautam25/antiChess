@@ -8,7 +8,7 @@ import { COLORS } from '../constants/colors';
 import HeaderBar from '../components/ui/HeaderBar';
 import { Ionicons } from '@expo/vector-icons';
 
-const DIFFICULTY_KEY = '@ankachaal_difficulty_level';
+const DIFFICULTY_KEY = '@nummo_difficulty_level';
 
 const LEVEL_DESCRIPTIONS: Record<number, string> = {
   1: 'Plays randomly, frequently blunders. Great for learning the basic rules.',

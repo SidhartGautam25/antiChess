@@ -9,7 +9,7 @@ import { useGameHistory } from '../hooks/useGameHistory';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-const DIFFICULTY_KEY = '@ankachaal_difficulty_level';
+const DIFFICULTY_KEY = '@nummo_difficulty_level';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -87,7 +87,7 @@ export default function HomeScreen() {
               contentFit="contain"
             />
           </View>
-          <Text style={[styles.logoText, isShortScreen && { fontSize: 26, letterSpacing: 2 }]}>ANKA-CHAAL</Text>
+          <Text style={[styles.logoText, isShortScreen && { fontSize: 26, letterSpacing: 2 }]}>NUMMO</Text>
           <Text style={[styles.tagline, isShortScreen && { fontSize: 8, marginTop: 3 }]}>8x8 NUMBER-GRID TACTICAL CHESS</Text>
         </View>
 

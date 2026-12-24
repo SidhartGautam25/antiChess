@@ -1,5 +1,5 @@
 {
-  "name": "android",
+  "name": "nummo",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
