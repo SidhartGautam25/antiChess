@@ -1,14 +1,16 @@
 {
   "expo": {
-    "name": "Anka-Chaal",
-    "slug": "anka-chaal",
+    "name": "Nummo",
+    "slug": "nummo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "android",
-    "userInterfaceStyle": "automatic",
+    "scheme": "nummo",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.devlooperstudiogames.nummo",
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -17,8 +19,15 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.sidharth_25.ankachaal"
+      "package": "com.devlooperstudiogames",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "output": "static",
@@ -29,12 +38,23 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#121214",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#121214",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -43,8 +63,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "0e53f29a-d9b4-4055-8190-c3ef7f647546"
+        "projectId": "1d58a69b-cbc5-42e0-9815-d1d428bb21a2"
       }
-    }
+    },
+    "owner": "sidharth_25"
   }
 }

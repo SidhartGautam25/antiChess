@@ -1,0 +1,43 @@
+name: Generate Upload Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate Keystore and PEM
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          keytool -genkeypair -v -storetype PKCS12 \
+            -keystore nummo-upload-key.jks \
+            -alias nummo-upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -dname "CN=Devlooper Studio Games, OU=Mobile Games, O=Devlooper, L=US, ST=US, C=US"
+
+          keytool -export -rfc \
+            -keystore nummo-upload-key.jks \
+            -alias nummo-upload \
+            -file upload_certificate.pem \
+            -storepass "$STORE_PASS"
+
+          base64 -w 0 nummo-upload-key.jks > keystore_base64.txt
+
+      - name: Upload Generated Key Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nummo-upload-key-files
+          path: |
+            nummo-upload-key.jks
+            upload_certificate.pem
+            keystore_base64.txt
+          retention-days: 1
