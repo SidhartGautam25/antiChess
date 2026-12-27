@@ -109,25 +109,30 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       # =========================================================
-      # SETUP RELEASE KEYSTORE FROM GITHUB SECRETS
+      # SETUP RELEASE KEYSTORE
       # =========================================================
       - name: Setup Release Keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           mkdir -p android/android/app
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/android/app/nummo-upload-key.jks
-          echo "Decoded permanent release keystore from GitHub Secrets."
+          if [ -f "android/release.keystore" ]; then
+            cp android/release.keystore android/android/app/release.keystore
+            echo "Copied repository release.keystore to app directory."
+          else
+            keytool -genkeypair -v -storetype PKCS12 \
+              -keystore android/android/app/release.keystore \
+              -alias release-key-alias \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass releasepass123 -keypass releasepass123 \
+              -dname "CN=Devlooper Studio Games, OU=Mobile Games, O=Devlooper, L=US, ST=US, C=US"
+            echo "Generated new release.keystore."
+          fi
 
       # =========================================================
-      # BUILD APK + AAB (SIGNED WITH PERMANENT KEYSTORE)
+      # BUILD APK + AAB (SIGNED IN RELEASE MODE)
       # =========================================================
       - name: Build Release APK and AAB
         working-directory: android/android
         env:
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
             -Dorg.gradle.workers.max=4
@@ -136,7 +141,7 @@ jobs:
             -Dorg.gradle.caching=true
         run: |
           chmod +x gradlew
-          KEYSTORE_PATH="$(pwd)/app/nummo-upload-key.jks"
+          KEYSTORE_PATH="$(pwd)/app/release.keystore"
 
           echo "=========================================="
           echo "BUILDING & SIGNING RELEASE APK"
@@ -144,9 +149,9 @@ jobs:
 
           ./gradlew assembleRelease \
             -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
-            -Pandroid.injected.signing.store.password="$STORE_PASS" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASS" \
+            -Pandroid.injected.signing.store.password=releasepass123 \
+            -Pandroid.injected.signing.key.alias=release-key-alias \
+            -Pandroid.injected.signing.key.password=releasepass123 \
             --no-daemon \
             --max-workers=4 \
             --build-cache
@@ -158,9 +163,9 @@ jobs:
 
           ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
-            -Pandroid.injected.signing.store.password="$STORE_PASS" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASS" \
+            -Pandroid.injected.signing.store.password=releasepass123 \
+            -Pandroid.injected.signing.key.alias=release-key-alias \
+            -Pandroid.injected.signing.key.password=releasepass123 \
             --no-daemon \
             --max-workers=4 \
             --build-cache

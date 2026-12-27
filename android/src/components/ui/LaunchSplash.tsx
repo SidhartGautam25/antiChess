@@ -90,7 +90,7 @@ export default function LaunchSplash({ onReadyToReveal, onFinish }: LaunchSplash
         </Animated.View>
 
         <Text style={styles.title}>NUMMO</Text>
-        <Text style={styles.tagline}>8×8 NUMBER-GRID TACTICAL CHESS</Text>
+        <Text style={styles.tagline}>EVERY NUMBER SETS YOUR MOVE</Text>
 
         <View style={styles.loaderSection}>
           <View style={styles.barTrack}>

@@ -88,7 +88,7 @@ export default function HomeScreen() {
             />
           </View>
           <Text style={[styles.logoText, isShortScreen && { fontSize: 26, letterSpacing: 2 }]}>NUMMO</Text>
-          <Text style={[styles.tagline, isShortScreen && { fontSize: 8, marginTop: 3 }]}>8x8 NUMBER-GRID TACTICAL CHESS</Text>
+          <Text style={[styles.tagline, isShortScreen && { fontSize: 8, marginTop: 3 }]}>EVERY NUMBER SETS YOUR MOVE</Text>
         </View>
 
         {/* Middle: Game Settings Container Card */}

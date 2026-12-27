@@ -41,7 +41,7 @@ export default function RulesScreen() {
           <Text style={[styles.mainTitle, isShortScreen && { fontSize: 22 }]}>NUMMO</Text>
           <Text style={[styles.subtitle, isShortScreen && { fontSize: 12, marginBottom: 8 }]}>"The Dance of Numbers"</Text>
           <Text style={[styles.introParagraph, isShortScreen && { fontSize: 12, lineHeight: 18 }]}>
-            Welcome to <Text style={styles.boldText}>Nummo</Text> — a fast-paced, high-voltage tactical chess game played on an 8x8 grid. Unlike traditional chess where pieces have fixed movements, in Nummo, <Text style={styles.boldText}>the board itself dictates the speed of your army</Text>!
+            Welcome to <Text style={styles.boldText}>Nummo</Text> — a fast-paced, original number-grid strategy game played on an 8x8 board. Unlike traditional board games where pieces have fixed movements, in Nummo, <Text style={styles.boldText}>the board itself dictates the speed of your army</Text>!
           </Text>
         </View>
 
